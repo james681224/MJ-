@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高頻語塊跟讀練習器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; background: #f5f7fa; color: #333; }
+    .video-container { position: sticky; top: 0; background: #000; z-index: 100; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); aspect-ratio: 16/9; }
+    iframe { width: 100%; height: 100%; border: none; }
+    .controls { display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+    button { padding: 8px 14px; border: none; border-radius: 8px; background: #2563eb; color: white; font-size: 14px; cursor: pointer; font-weight: 500; }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #64748b; }
+    .card { background: white; padding: 16px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-left: 4px solid #2563eb; transition: transform 0.1s; }
+    .card.active { border-left-color: #10b981; background: #ecfdf5; }
+    .chunk-en { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+    .chunk-zh { font-size: 15px; color: #475569; margin-bottom: 8px; }
+    .example { font-size: 14px; color: #64748b; background: #f8fafc; padding: 8px; border-radius: 6px; margin-bottom: 10px; }
+    .hidden-text { filter: blur(5px); user-select: none; cursor: pointer; transition: filter 0.2s; }
+    .hidden-text:hover, .hidden-text.revealed { filter: none; }
+    .card-actions { display: flex; gap: 8px; align-items: center; }
+    .time-badge { font-size: 12px; color: #2563eb; background: #eff6ff; padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="video-container">
+    <div id="player"></div>
+  </div>
+
+  <div class="controls">
+    <button onclick="toggleMask('chunk-zh')">👁️ 隱藏/顯示 中文意思</button>
+    <button onclick="toggleMask('chunk-en')">👁️ 隱藏/顯示 英文語塊</button>
+    <button class="secondary" onclick="replayCurrent()">🔁 重播目前這句</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    // ==========================================
+    // 👇 每次有新影片，只要替換下面這段 JSON 資料即可！
+    // ==========================================
+    const lessonData = {
+      videoId: "dQw4w9WgXcQ", // 請換成 YouTube 網址 v= 後面的代碼
+      chunks: [
+        {
+          start: 15, // 開始秒數
+          end: 22,   // 結束秒數
+          en: "never gonna give you up",
+          zh: "永遠不會放棄你",
+          example: "I'm never gonna give you up no matter what happens."
+        },
+        {
+          start: 23,
+          end: 30,
+          en: "let you down",
+          zh: "讓你失望",
+          example: "Don't worry, I won't let you down."
+        }
+      ]
+    };
+    // ==========================================
+
+    let player, currentClip = null, checkInterval = null;
+
+    // 載入 YouTube IFrame API
+    const tag = document.createElement('script');
+    tag.src = "https://youtube.com";
+    document.head.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        videoId: lessonData.videoId,
+        playerVars: { 'playsinline': 1, 'rel': 0 }
+      });
+      renderCards();
+    }
+
+    function renderCards() {
+      const list = document.getElementById('list');
+      list.innerHTML = lessonData.chunks.map((item, idx) => `
+        <div class="card" id="card-${idx}">
+          <div class="chunk-en">${item.en}</div>
+          <div class="chunk-zh">${item.zh}</div>
+          <div class="example">例句：${item.example}</div>
+          <div class="card-actions">
+            <span class="time-badge">${formatTime(item.start)} - ${formatTime(item.end)}</span>
+            <button onclick="playClip(${idx})">▶️ 聽真人發音</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function playClip(index) {
+      const clip = lessonData.chunks[index];
+      currentClip = clip;
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.getElementById(`card-${index}`).classList.add('active');
+
+      player.seekTo(clip.start, true);
+      player.playVideo();
+
+      clearInterval(checkInterval);
+      checkInterval = setInterval(() => {
+        if (player.getCurrentTime() >= clip.end) {
+          player.pauseVideo();
+          clearInterval(checkInterval);
+        }
+      }, 200);
+    }
+
+    function replayCurrent() {
+      if (currentClip) {
+        const idx = lessonData.chunks.indexOf(currentClip);
+        playClip(idx);
+      }
+    }
+
+    function toggleMask(className) {
+      document.querySelectorAll(`.${className}`).forEach(el => {
+        el.classList.toggle('hidden-text');
+      });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+  </script>
+</body>
+</html>
