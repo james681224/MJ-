@@ -46,9 +46,6 @@
   <div id="list"></div>
 
   <script>
-    // ==========================================
-    // 👇 你的 MJ 英語專屬題庫！
-    // ==========================================
     const allLessons = [
       {
         title: "MJ英語：盧比歐巴黎 G7 記者會（5大核心語塊）",
@@ -92,13 +89,11 @@
         ]
       }
     ];
-    // ==========================================
 
     let player, currentLessonIndex = 0, currentClip = null, checkInterval = null, isLooping = false;
 
-    // 載入 YouTube IFrame API（已修正完整路徑）
     const tag = document.createElement('script');
-    tag.src = "https://youtube.com";
+    tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
 
     function onYouTubeIframeAPIReady() {
