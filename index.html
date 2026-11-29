@@ -5,25 +5,140 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>高頻語塊跟讀練習器 - MJ英語</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; background: #f5f7fa; color: #333; }
-    .header-bar { margin-bottom: 12px; display: flex; gap: 10px; align-items: center; }
-    select { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 16px; font-weight: 600; background: white; color: #1e293b; }
-    .video-container { position: sticky; top: 0; background: #000; z-index: 100; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); aspect-ratio: 16/9; }
-    iframe { width: 100%; height: 100%; border: none; }
-    .controls { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
-    button { padding: 8px 14px; border: none; border-radius: 8px; background: #2563eb; color: white; font-size: 14px; cursor: pointer; font-weight: 500; transition: 0.2s; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .header-bar {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 600;
+      background: white;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .main-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .main-layout {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+      .left-pane {
+        flex: 0 0 48%;
+        position: sticky;
+        top: 16px;
+      }
+      .right-pane {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+    .video-container {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      aspect-ratio: 16/9;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+    }
     button:hover { background: #1d4ed8; }
     button.secondary { background: #64748b; }
+    button.secondary:hover { background: #475569; }
     button.loop-active { background: #059669; box-shadow: 0 0 0 2px #a7f3d0; }
-    .card { background: white; padding: 16px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-left: 4px solid #2563eb; }
-    .card.active { border-left-color: #10b981; background: #ecfdf5; }
-    .chunk-en { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
-    .chunk-zh { font-size: 15px; color: #475569; margin-bottom: 8px; }
-    .example { font-size: 14px; color: #64748b; background: #f8fafc; padding: 8px; border-radius: 6px; margin-bottom: 10px; }
-    .hidden-text { filter: blur(6px); user-select: none; cursor: pointer; }
+    .card {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      border-left: 5px solid #2563eb;
+      transition: all 0.2s;
+    }
+    .card.active {
+      border-left-color: #10b981;
+      background: #ecfdf5;
+    }
+    .chunk-en {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .chunk-zh {
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .example {
+      font-size: 14px;
+      color: #64748b;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      border: 1px solid #e2e8f0;
+    }
+    .hidden-text {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+    }
     .hidden-text.revealed { filter: none; }
-    .card-actions { display: flex; gap: 8px; align-items: center; }
-    .time-badge { font-size: 12px; color: #2563eb; background: #eff6ff; padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .time-badge {
+      font-size: 13px;
+      color: #2563eb;
+      background: #eff6ff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -32,21 +147,70 @@
     <select id="lessonSelect" onchange="changeLesson()"></select>
   </div>
 
-  <div class="video-container">
-    <div id="player"></div>
-  </div>
+  <div class="main-layout">
+    <div class="left-pane">
+      <div class="video-container">
+        <iframe id="yt-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="controls">
+        <button id="loopBtn" class="secondary" onclick="toggleLoop()">🔁 單句循環：關</button>
+        <button onclick="toggleMask('chunk-zh')">👁️ 遮蔽中文</button>
+        <button onclick="toggleMask('chunk-en')">👁️ 遮蔽英文</button>
+        <button class="secondary" onclick="replayCurrent()">↺ 重播本句</button>
+      </div>
+    </div>
 
-  <div class="controls">
-    <button id="loopBtn" class="secondary" onclick="toggleLoop()">🔁 單句循環：關</button>
-    <button onclick="toggleMask('chunk-zh')">👁️ 遮蔽中文</button>
-    <button onclick="toggleMask('chunk-en')">👁️ 遮蔽英文</button>
-    <button class="secondary" onclick="replayCurrent()">↺ 重播本句</button>
+    <div class="right-pane">
+      <div id="list"></div>
+    </div>
   </div>
-
-  <div id="list"></div>
 
   <script>
+    // ==========================================
+    // 👇 你的 MJ 英語專屬題庫！（新影片請貼在陣列最上方）
+    // ==========================================
     const allLessons = [
+      {
+        title: "MJ英語：黃仁勳史丹佛專訪（5大核心語塊）",
+        videoId: "V3AQHQ-fN_E",
+        chunks: [
+          {
+            start: 207,
+            end: 213,
+            en: "I'm still working on being a good CEO.",
+            zh: "我還在努力當個好執行長（work on + V-ing 表示正在努力改進）",
+            example: "I'm still working on being a good CEO."
+          },
+          {
+            start: 291,
+            end: 298,
+            en: "You've had to steer the company through challenging times.",
+            zh: "你必須帶領公司撐過艱難的時期（steer A through B＝帶領 A 度過難關）",
+            example: "You've had to steer the company through some very challenging times."
+          },
+          {
+            start: 533,
+            end: 542,
+            en: "The most important thing ... is to come and face you.",
+            zh: "最重要的事，就是站出來面對大家（face 當動詞＝正面面對）",
+            example: "And the most important thing I have to do as the CEO is this: to come and face you, explain it."
+          },
+          {
+            start: 702,
+            end: 709,
+            en: "No task is beneath me.",
+            zh: "沒有什麼工作是我不屑做的（beneath＝有失身分、不屑做）",
+            example: "No task is beneath me, because remember I used to be a dishwasher."
+          },
+          {
+            start: 845,
+            end: 851,
+            en: "That's fair.",
+            zh: "有道理／這說得通（比 You're right 輕鬆，可保留一點自己看法）",
+            example: "That's fair. And finally, if you could share one parting piece of advice..."
+          }
+        ]
+      },
       {
         title: "MJ英語：盧比歐巴黎 G7 記者會（5大核心語塊）",
         videoId: "FZZsTAb3Zb0",
@@ -89,25 +253,34 @@
         ]
       }
     ];
+    // ==========================================
 
-    let player, currentLessonIndex = 0, currentClip = null, checkInterval = null, isLooping = false;
+    let player = null, isPlayerReady = false, currentLessonIndex = 0, currentClip = null, checkInterval = null, isLooping = false;
+
+    initSelect();
+    renderCards();
+    initIframeSrc(allLessons[0].videoId);
 
     const tag = document.createElement('script');
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
 
+    function initIframeSrc(videoId) {
+      const origin = window.location.origin;
+      document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&rel=0&origin=${origin}`;
+    }
+
     function onYouTubeIframeAPIReady() {
-      initSelect();
-      player = new YT.Player('player', {
-        videoId: allLessons[0].videoId,
-        playerVars: { 'playsinline': 1, 'rel': 0 }
+      player = new YT.Player('yt-iframe', {
+        events: {
+          'onReady': () => { isPlayerReady = true; }
+        }
       });
-      renderCards();
     }
 
     function initSelect() {
       const select = document.getElementById('lessonSelect');
-      select.innerHTML = allLessons.map((lesson, idx) => 
+      select.innerHTML = allLessons.map((lesson, idx) =>
         `<option value="${idx}">${lesson.title}</option>`
       ).join('');
     }
@@ -116,8 +289,13 @@
       currentLessonIndex = document.getElementById('lessonSelect').value;
       currentClip = null;
       clearInterval(checkInterval);
-      player.loadVideoById(allLessons[currentLessonIndex].videoId);
-      player.pauseVideo();
+      const vid = allLessons[currentLessonIndex].videoId;
+      if (isPlayerReady && player && player.loadVideoById) {
+        player.loadVideoById(vid);
+        player.pauseVideo();
+      } else {
+        initIframeSrc(vid);
+      }
       renderCards();
     }
 
@@ -139,24 +317,30 @@
 
     function playClip(index) {
       const clip = allLessons[currentLessonIndex].chunks[index];
+      const vid = allLessons[currentLessonIndex].videoId;
       currentClip = clip;
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
       document.getElementById(`card-${index}`).classList.add('active');
 
-      player.seekTo(clip.start, true);
-      player.playVideo();
-
       clearInterval(checkInterval);
-      checkInterval = setInterval(() => {
-        if (player.getCurrentTime() >= clip.end) {
-          if (isLooping) {
-            player.seekTo(clip.start, true);
-          } else {
-            player.pauseVideo();
-            clearInterval(checkInterval);
+
+      if (isPlayerReady && player && player.seekTo) {
+        player.seekTo(clip.start, true);
+        player.playVideo();
+        checkInterval = setInterval(() => {
+          if (player.getCurrentTime && player.getCurrentTime() >= clip.end) {
+            if (isLooping) {
+              player.seekTo(clip.start, true);
+            } else {
+              player.pauseVideo();
+              clearInterval(checkInterval);
+            }
           }
-        }
-      }, 200);
+        }, 200);
+      } else {
+        const origin = window.location.origin;
+        document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${vid}?start=${clip.start}&end=${clip.end}&autoplay=1&enablejsapi=1&playsinline=1&rel=0&origin=${origin}`;
+      }
     }
 
     function toggleLoop() {
